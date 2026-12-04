@@ -1,6 +1,10 @@
-# Geo-Redundancy Sample Scripts
+# Geo-Redundancy Sample Scripts — v1
 
-Scripts to support geo-redundancy for IBM Concert Operate.
+Scripts to support geo-redundancy for IBM Cloud Pak for AIOps releases **prior to 5.4.0**.
+
+> **Version note:** For IBM Cloud Pak for AIOps **5.4.0 and later**, use the scripts in
+> [`../v5.4/`](../v5.4/) which use updated RBA APIs for consistent Runbook and Action IDs
+> across clusters.
 
 ## Prerequisites
 
