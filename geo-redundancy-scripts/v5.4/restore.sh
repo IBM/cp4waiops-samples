@@ -1358,6 +1358,11 @@ restore_runbooks() {
         local http_code
 
         # ── 5.4.0+ path: inject _runbookId ───────────────────────────────────
+        # If primary_runbook_id is empty (e.g. backup was taken with pre-5.4.0 v1 scripts
+        # that used exportFormat=true and did not capture _runbookId), the condition is
+        # false and we fall to the else branch — posting without _runbookId so the server
+        # assigns a new ID.  A v1 backup restored onto a 5.4.0 cluster still works; it
+        # just won't have consistent IDs (same behaviour as restoring with v1 scripts).
         if [[ -n "$primary_runbook_id" && "$RBA_LEGACY_MODE" == "false" ]]; then
             jq --arg rid "$primary_runbook_id" '. + {"_runbookId": $rid}' \
                 "${tmp_item}" > "${tmp_item}.with_id" && mv "${tmp_item}.with_id" "${tmp_item}"
@@ -1542,6 +1547,11 @@ restore_actions() {
         TOTAL_ATTEMPTED=$(( TOTAL_ATTEMPTED + 1 ))
 
         # ── 5.4.0+ path: inject the primary-cluster actionId ──────────────────
+        # If primary_action_id is empty (e.g. backup was taken with pre-5.4.0 v1 scripts
+        # that did not capture _actionId), the condition is false and we fall straight
+        # to the else branch — posting without actionId so the server assigns a new ID.
+        # This is intentional: a v1 backup restored onto a 5.4.0 cluster still works,
+        # it just won't have consistent IDs (same behaviour as restoring with v1 scripts).
         local post_url="${actions_base_url}${publish_qs}"
         local http_code new_action_id
 
