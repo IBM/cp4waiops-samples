@@ -679,9 +679,7 @@ restore_exec_runbooks_connections() {
 
 # ============================================
 # Helper: restore Connections from connections.json
-# Connections use the v1 API. Each item in the backup is a ConnectionsListResponseDto
-# wrapper object (shape: { code, data: [ConnectionDto] }). Individual ConnectionDto
-# objects are nested inside each wrapper's .data[] array.
+# Connections use the v1 API.
 # The create endpoint is per-type: POST /connection-types/{type}/connections
 # restore_connections <backup_filename>
 # ============================================
@@ -696,9 +694,8 @@ restore_connections() {
         return 0
     fi
 
-    # Flatten all ConnectionDto objects from every wrapper's .data[] array
     local conn_count
-    conn_count=$(jq '[.items[].data[]] | length' "${input_file}" 2>/dev/null || echo "0")
+    conn_count=$(jq '[.items[] | length' "${input_file}" 2>/dev/null || echo "0")
 
     if [[ "$conn_count" -eq 0 ]]; then
         echo "Skipping ${label} — 0 items in backup"
@@ -719,7 +716,7 @@ restore_connections() {
 
     for i in $(seq 0 $(( conn_count - 1 ))); do
         local conn_json conn_type conn_name
-        conn_json=$(jq "[.items[].data[]] | .[$i]" "${input_file}")
+        conn_json=$(jq "[.items[]] | .[$i]" "${input_file}")
         conn_type=$(echo "${conn_json}" | jq -r '.connectionType // empty')
         conn_name=$(echo "${conn_json}" | jq -r '.name // "unknown"')
 
